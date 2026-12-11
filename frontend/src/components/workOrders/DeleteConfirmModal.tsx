@@ -21,10 +21,10 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
       onClose={onCancel}
       title="Delete Work Order"
       subtitle="Audit history for this order will be preserved."
-      maxWidthClass="max-w-md"
+      maxWidthClass="max-w-lg"
     >
-      <div className="space-y-4">
-        <p className="text-sm text-slate-600">
+      <div className="space-y-5">
+        <p className="text-sm leading-relaxed text-slate-600">
           Are you sure you want to delete{' '}
           <span className="font-semibold text-slate-900">{order?.orderNumber}</span> (
           {order?.title})? This action cannot be undone, though its audit trail remains visible

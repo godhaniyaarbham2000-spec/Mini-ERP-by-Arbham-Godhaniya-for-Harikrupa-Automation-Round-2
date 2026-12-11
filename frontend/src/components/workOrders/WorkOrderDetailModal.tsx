@@ -17,10 +17,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({
     <Modal
       isOpen={Boolean(order)}
       onClose={onClose}
+      maxWidthClass="max-w-2xl"
       title={`${order.orderNumber} — ${order.title}`}
       subtitle="Work order specification & timestamps"
     >
-      <div className="space-y-4 text-sm">
+      <div className="space-y-5 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={getStatusTone(order.status)}>{order.status}</Badge>
           <Badge tone={getPriorityTone(order.priority)}>{order.priority} Priority</Badge>

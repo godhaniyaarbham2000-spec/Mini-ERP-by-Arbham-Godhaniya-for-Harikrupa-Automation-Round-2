@@ -16,7 +16,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   subtitle,
   children,
-  maxWidthClass = 'max-w-lg',
+  maxWidthClass = 'max-w-2xl',
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -43,7 +43,7 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         className={`w-full ${maxWidthClass} overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl`}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+        <div className="flex items-start justify-between border-b border-slate-100 px-7 py-5">
           <div>
             <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
@@ -57,7 +57,7 @@ export const Modal: React.FC<ModalProps> = ({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className="max-h-[82vh] overflow-y-auto px-7 py-6">{children}</div>
       </div>
     </div>
   );

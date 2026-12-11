@@ -125,6 +125,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      maxWidthClass="max-w-2xl"
       title={editingOrder ? `Edit ${editingOrder.orderNumber}` : 'Create Work Order'}
       subtitle={
         editingOrder
@@ -132,7 +133,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
           : 'Schedule a new manufacturing work order and assign an operator.'
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {formError && (
           <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
             {formError}
