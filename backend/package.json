@@ -4,7 +4,7 @@
   "description": "Mini ERP - Work Orders & Live Operations Dashboard API",
   "main": "dist/src/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --clear-screen=false --exclude tests/** --exclude prisma/** --exclude dist/** src/server.ts",
     "build": "tsc",
     "start": "node dist/src/server.js",
     "prisma:generate": "prisma generate",
