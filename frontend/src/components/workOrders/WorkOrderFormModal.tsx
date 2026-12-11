@@ -62,7 +62,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
     } else {
       const defaultDate = new Date();
       defaultDate.setDate(defaultDate.getDate() + 3);
-      setOrderNumber(`WO-${Math.floor(1016 + Math.random() * 8900)}`);
+      setOrderNumber('');
       setTitle('');
       setDescription('');
       setPriority('Medium');

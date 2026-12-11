@@ -20,7 +20,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setToasts((prev) => [...prev, { id, type, message }]);
       window.setTimeout(() => {
         dismissToast(id);
-      }, 4200);
+      }, 6000);
     },
     [dismissToast]
   );

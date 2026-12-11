@@ -27,8 +27,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
+  const userId = user?.id;
+
   useEffect(() => {
-    if (!token || !user) {
+    if (!token || !userId) {
       setSocket(null);
       setIsConnected(false);
       return;
@@ -49,7 +51,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       client.disconnect();
       setIsConnected(false);
     };
-  }, [token, user]);
+  }, [token, userId]);
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>
