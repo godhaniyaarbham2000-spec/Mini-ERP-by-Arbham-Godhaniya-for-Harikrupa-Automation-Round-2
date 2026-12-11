@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, Plus, RefreshCw } from 'lucide-react';
+import { Download, History, Plus, RefreshCw } from 'lucide-react';
 import { getApiErrorMessage } from '../api/client';
 import { erpApi } from '../api/erpApi';
 import { ActivityFeed } from '../components/activity/ActivityFeed';
@@ -98,6 +98,7 @@ export const DashboardPage: React.FC = () => {
   const [activity, setActivity] = useState<ActivityLogEntry[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityError, setActivityError] = useState<string | null>(null);
+  const [isActivityOpen, setIsActivityOpen] = useState(false);
 
   const [operators, setOperators] = useState<OperatorOption[]>([]);
 
@@ -251,127 +252,136 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
+    <div className="min-h-screen w-full bg-slate-50">
+      <AppHeader
+        activityCount={activity.length}
+        onOpenActivity={isAdmin ? () => setIsActivityOpen(true) : undefined}
+      />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <SummaryCards summary={summary} loading={summaryLoading} />
 
-        <div className={`grid grid-cols-1 gap-6 ${isAdmin ? 'xl:grid-cols-12' : ''}`}>
-          <div className={isAdmin ? 'xl:col-span-8' : ''}>
-            <Card
-              title={isAdmin ? 'All Work Orders' : 'My Assigned Work Orders'}
-              subtitle={
-                isAdmin
-                  ? 'Create, assign, filter, edit, and monitor plant work orders'
-                  : 'View your assigned work orders and advance progress sequentially'
-              }
-              noPadding
-              action={
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={refreshAll}
-                    icon={<RefreshCw className="h-3.5 w-3.5" />}
-                  >
-                    Refresh
-                  </Button>
-                  {orders.length > 0 && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => exportOrdersToCsv(orders)}
-                      icon={<Download className="h-3.5 w-3.5" />}
-                    >
-                      CSV
-                    </Button>
-                  )}
-                  {isAdmin && (
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        setEditingOrder(null);
-                        setIsFormOpen(true);
-                      }}
-                      icon={<Plus className="h-4 w-4" />}
-                    >
-                      New Work Order
-                    </Button>
-                  )}
-                </div>
-              }
-            >
-              <WorkOrderFilters
-                search={searchInput}
-                status={statusFilter}
-                priority={priorityFilter}
-                onSearchChange={setSearchInput}
-                onStatusChange={(val) => {
-                  setStatusFilter(val);
-                  setPage(1);
-                }}
-                onPriorityChange={(val) => {
-                  setPriorityFilter(val);
-                  setPage(1);
-                }}
-                onReset={resetFilters}
-              />
-
-              {ordersLoading && orders.length === 0 ? (
-                <LoadingState message="Loading work orders..." />
-              ) : ordersError ? (
-                <ErrorState message={ordersError} onRetry={fetchOrders} />
-              ) : orders.length === 0 ? (
-                <EmptyState
-                  title="No work orders found"
-                  description={
-                    debouncedSearch || statusFilter || priorityFilter
-                      ? 'No work orders match your active search or filters.'
-                      : isAdmin
-                        ? 'Create your first work order to get started.'
-                        : 'You currently have no work orders assigned to you.'
-                  }
-                  action={
-                    debouncedSearch || statusFilter || priorityFilter ? (
-                      <Button variant="secondary" size="sm" onClick={resetFilters}>
-                        Clear Filters
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              ) : (
-                <>
-                  <WorkOrderTable
-                    orders={orders}
-                    role={user!.role}
-                    updatingId={updatingOrderId}
-                    onView={setViewingOrder}
-                    onEdit={(order) => {
-                      setEditingOrder(order);
-                      setIsFormOpen(true);
-                    }}
-                    onDelete={setDeletingOrder}
-                    onAdvanceStatus={handleAdvanceStatus}
-                  />
-                  <Pagination pagination={pagination} onPageChange={setPage} />
-                </>
+        <Card
+          title={isAdmin ? 'All Work Orders' : 'My Assigned Work Orders'}
+          subtitle={
+            isAdmin
+              ? 'Create, assign, filter, edit, and monitor plant work orders across shifts'
+              : 'View your assigned work orders and advance progress sequentially'
+          }
+          noPadding
+          action={
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={refreshAll}
+                icon={<RefreshCw className="h-4 w-4" />}
+              >
+                Refresh
+              </Button>
+              {orders.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => exportOrdersToCsv(orders)}
+                  icon={<Download className="h-4 w-4" />}
+                >
+                  Export CSV
+                </Button>
               )}
-            </Card>
-          </div>
-
-          {isAdmin && (
-            <div className="xl:col-span-4">
-              <ActivityFeed
-                entries={activity}
-                loading={activityLoading}
-                error={activityError}
-                onRetry={fetchActivity}
-              />
+              {isAdmin && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setIsActivityOpen(true)}
+                  icon={<History className="h-4 w-4" />}
+                >
+                  Audit Log ({activity.length})
+                </Button>
+              )}
+              {isAdmin && (
+                <Button
+                  size="md"
+                  onClick={() => {
+                    setEditingOrder(null);
+                    setIsFormOpen(true);
+                  }}
+                  icon={<Plus className="h-4 w-4" />}
+                >
+                  New Work Order
+                </Button>
+              )}
             </div>
+          }
+        >
+          <WorkOrderFilters
+            search={searchInput}
+            status={statusFilter}
+            priority={priorityFilter}
+            onSearchChange={setSearchInput}
+            onStatusChange={(val) => {
+              setStatusFilter(val);
+              setPage(1);
+            }}
+            onPriorityChange={(val) => {
+              setPriorityFilter(val);
+              setPage(1);
+            }}
+            onReset={resetFilters}
+          />
+
+          {ordersLoading && orders.length === 0 ? (
+            <LoadingState message="Loading work orders..." />
+          ) : ordersError ? (
+            <ErrorState message={ordersError} onRetry={fetchOrders} />
+          ) : orders.length === 0 ? (
+            <EmptyState
+              title="No work orders found"
+              description={
+                debouncedSearch || statusFilter || priorityFilter
+                  ? 'No work orders match your active search or filters.'
+                  : isAdmin
+                    ? 'Create your first work order to get started.'
+                    : 'You currently have no work orders assigned to you.'
+              }
+              action={
+                debouncedSearch || statusFilter || priorityFilter ? (
+                  <Button variant="secondary" size="sm" onClick={resetFilters}>
+                    Clear Filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <>
+              <WorkOrderTable
+                orders={orders}
+                role={user!.role}
+                updatingId={updatingOrderId}
+                onView={setViewingOrder}
+                onEdit={(order) => {
+                  setEditingOrder(order);
+                  setIsFormOpen(true);
+                }}
+                onDelete={setDeletingOrder}
+                onAdvanceStatus={handleAdvanceStatus}
+              />
+              <Pagination pagination={pagination} onPageChange={setPage} />
+            </>
           )}
-        </div>
+        </Card>
       </main>
+
+      {isAdmin && (
+        <ActivityFeed
+          isOpen={isActivityOpen}
+          onClose={() => setIsActivityOpen(false)}
+          entries={activity}
+          loading={activityLoading}
+          error={activityError}
+          onRetry={fetchActivity}
+        />
+      )}
 
       {isAdmin && (
         <WorkOrderFormModal

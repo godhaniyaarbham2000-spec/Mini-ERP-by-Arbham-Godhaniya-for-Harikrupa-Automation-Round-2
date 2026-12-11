@@ -3,6 +3,7 @@ export type { BadgeTone } from './Badge';
 export { Button } from './Button';
 export type { ButtonSize, ButtonVariant } from './Button';
 export { Card } from './Card';
+export { Drawer } from './Drawer';
 export { Input } from './Input';
 export { Modal } from './Modal';
 export { Pagination } from './Pagination';

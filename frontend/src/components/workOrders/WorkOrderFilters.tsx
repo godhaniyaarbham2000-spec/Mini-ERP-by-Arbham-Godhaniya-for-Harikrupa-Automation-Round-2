@@ -36,7 +36,7 @@ export const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
   const hasFilters = Boolean(search || status || priority);
 
   return (
-    <div className="grid grid-cols-1 gap-3 border-b border-slate-100 bg-slate-50/70 p-4 sm:grid-cols-12">
+    <div className="grid grid-cols-1 gap-3.5 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:grid-cols-12">
       <div className="sm:col-span-5">
         <Input
           value={search}
@@ -66,13 +66,13 @@ export const WorkOrderFilters: React.FC<WorkOrderFiltersProps> = ({
       </div>
       <div className="flex items-center sm:col-span-1">
         <Button
-          variant="ghost"
+          variant="secondary"
           size="md"
           disabled={!hasFilters}
           onClick={onReset}
           className="w-full"
           title="Clear filters"
-          icon={<RotateCcw className="h-4 w-4" />}
+          icon={<RotateCcw className="h-3.5 w-3.5" />}
         >
           Reset
         </Button>

@@ -52,12 +52,12 @@ export const WorkOrderTable: React.FC<WorkOrderTableProps> = ({
       <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
           <tr>
-            <th className="px-5 py-3.5">Order</th>
-            <th className="px-4 py-3.5">Priority</th>
-            <th className="px-4 py-3.5">Status</th>
-            <th className="px-4 py-3.5">Assigned Operator</th>
-            <th className="px-4 py-3.5">Due Date</th>
-            <th className="px-5 py-3.5 text-right">Actions</th>
+            <th className="px-6 py-4">Order</th>
+            <th className="px-5 py-4">Priority</th>
+            <th className="px-5 py-4">Status</th>
+            <th className="px-5 py-4">Assigned Operator</th>
+            <th className="px-5 py-4">Due Date</th>
+            <th className="px-6 py-4 text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 bg-white">
@@ -67,31 +67,31 @@ export const WorkOrderTable: React.FC<WorkOrderTableProps> = ({
 
             return (
               <tr key={order.id} className="transition hover:bg-slate-50/80">
-                <td className="px-5 py-3.5">
+                <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-indigo-700">
+                    <span className="font-mono text-xs font-bold text-indigo-700">
                       {order.orderNumber}
                     </span>
                     {order.isOverdue && <Badge tone="rose">Overdue</Badge>}
                   </div>
-                  <div className="mt-0.5 font-medium text-slate-900">{order.title}</div>
-                  <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-slate-500">
+                  <div className="mt-1 font-semibold text-slate-900">{order.title}</div>
+                  <p className="mt-0.5 line-clamp-1 max-w-xl text-xs text-slate-500">
                     {order.description}
                   </p>
                 </td>
 
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className="px-5 py-4 whitespace-nowrap">
                   <Badge tone={getPriorityTone(order.priority)}>{order.priority}</Badge>
                 </td>
 
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className="px-5 py-4 whitespace-nowrap">
                   <Badge tone={getStatusTone(order.status)}>{order.status}</Badge>
                 </td>
 
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className="px-5 py-4 whitespace-nowrap">
                   {order.assignedTo ? (
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                      <UserCheck className="h-3.5 w-3.5 text-slate-400" />
+                    <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                      <UserCheck className="h-4 w-4 text-slate-400" />
                       {order.assignedTo.name}
                     </div>
                   ) : (
@@ -99,21 +99,21 @@ export const WorkOrderTable: React.FC<WorkOrderTableProps> = ({
                   )}
                 </td>
 
-                <td className="px-4 py-3.5 whitespace-nowrap">
+                <td className="px-5 py-4 whitespace-nowrap">
                   <div
-                    className={`flex items-center gap-1.5 text-xs font-medium ${
+                    className={`flex items-center gap-2 text-xs font-medium ${
                       order.isOverdue ? 'text-rose-600' : 'text-slate-700'
                     }`}
                   >
-                    <CalendarClock className="h-3.5 w-3.5" />
+                    <CalendarClock className="h-4 w-4" />
                     {formatDate(order.dueDate)}
                   </div>
                 </td>
 
-                <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                  <div className="inline-flex items-center justify-end gap-1.5">
+                <td className="px-6 py-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center justify-end gap-2.5">
                     <Button
-                      variant="ghost"
+                      variant="secondary"
                       size="sm"
                       onClick={() => onView(order)}
                       title="View details"
@@ -135,7 +135,7 @@ export const WorkOrderTable: React.FC<WorkOrderTableProps> = ({
                     )}
 
                     {role === 'OPERATOR' && !transition && (
-                      <span className="inline-flex items-center gap-1 px-2 text-xs font-medium text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
                         <Check className="h-3.5 w-3.5" />
                         Done
                       </span>
