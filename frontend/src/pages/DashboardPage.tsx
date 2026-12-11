@@ -82,7 +82,7 @@ export const DashboardPage: React.FC = () => {
 
   // Sidebar navigation state
   const [activeTab, setActiveTab] = useState<SidebarTab>('dashboard');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   // Filters & pagination
   const [searchInput, setSearchInput] = useState('');
@@ -267,19 +267,15 @@ export const DashboardPage: React.FC = () => {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         activityCount={activity.length}
-        isConnected={isConnected}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
+        isOpen={isSidebarOpen}
         onLogout={logout}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader
           activeTab={activeTab}
-          activityCount={activity.length}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onSelectTab={setActiveTab}
-          onCreateOrder={isAdmin ? openCreateModal : undefined}
+          isSidebarOpen={isSidebarOpen}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         />
 
         <main className="w-full flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
