@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum WorkOrderStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ActivityAction {
+  CREATED
+  UPDATED
+  ASSIGNED
+  STATUS_CHANGED
+  DELETED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedWorkOrders WorkOrder[]   @relation("AssignedOperator")
+  createdWorkOrders  WorkOrder[]   @relation("CreatedByAdmin")
+  activityLogs       ActivityLog[] @relation("ActivityActor")
+}
+
+model WorkOrder {
+  id           String          @id @default(uuid())
+  orderNumber  String          @unique
+  title        String
+  description  String
+  priority     Priority        @default(MEDIUM)
+  status       WorkOrderStatus @default(PENDING)
+  dueDate      DateTime
+  assignedToId String?
+  createdById  String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  assignedTo   User?         @relation("AssignedOperator", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy    User          @relation("CreatedByAdmin", fields: [createdById], references: [id], onDelete: Restrict)
+  activityLogs ActivityLog[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([assignedToId])
+  @@index([dueDate])
+  @@index([createdAt(sort: Desc)])
+}
+
+model ActivityLog {
+  id          String         @id @default(uuid())
+  workOrderId String?
+  orderNumber String
+  orderTitle  String
+  actorId     String
+  actorName   String
+  action      ActivityAction
+  details     String
+  createdAt   DateTime       @default(now())
+
+  workOrder WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  actor     User       @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([workOrderId])
+}
