@@ -56,12 +56,15 @@ export const createWorkOrderSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(3, 'Description must be at least 3 characters')
-    .max(2000, 'Description must not exceed 2000 characters'),
+    .max(2000, 'Description must not exceed 2000 characters')
+    .optional()
+    .default(''),
   priority: prioritySchema.default('Medium'),
   status: statusSchema.optional(),
   dueDate: dueDateSchema,
-  assignedToId: z.string().uuid('Assigned operator ID must be a valid UUID').nullable().optional(),
+  assignedToId: z
+    .string({ required_error: 'Assigned operator is required' })
+    .uuid('Assigned operator must be a valid operator account'),
 });
 
 export const updateWorkOrderSchema = z
@@ -81,7 +84,6 @@ export const updateWorkOrderSchema = z
     description: z
       .string()
       .trim()
-      .min(3, 'Description must be at least 3 characters')
       .max(2000, 'Description must not exceed 2000 characters')
       .optional(),
     priority: prioritySchema.optional(),
@@ -89,8 +91,7 @@ export const updateWorkOrderSchema = z
     dueDate: dueDateSchema.optional(),
     assignedToId: z
       .string()
-      .uuid('Assigned operator ID must be a valid UUID')
-      .nullable()
+      .uuid('Assigned operator must be a valid operator account')
       .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

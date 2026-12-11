@@ -52,9 +52,22 @@ describe('Work Orders Validation, Scoping & Status Transitions', () => {
         description: 'Testing invalid calendar date',
         priority: 'High',
         dueDate: '2026-02-31',
+        assignedToId: operator1Id,
       });
 
     expect(invalidDateRes.status).toBe(400);
+
+    const missingOperatorRes = await request(app)
+      .post('/api/work-orders')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        orderNumber: 'WO-NO-OP',
+        title: 'Unassigned Order Attempt',
+        priority: 'High',
+        dueDate: '2026-12-25',
+      });
+
+    expect(missingOperatorRes.status).toBe(400);
 
     const missingFieldsRes = await request(app)
       .post('/api/work-orders')
@@ -94,6 +107,7 @@ describe('Work Orders Validation, Scoping & Status Transitions', () => {
         description: 'Should fail with 409 Conflict',
         priority: 'Low',
         dueDate: '2026-12-26',
+        assignedToId: operator1Id,
       });
 
     expect(duplicateRes.status).toBe(409);

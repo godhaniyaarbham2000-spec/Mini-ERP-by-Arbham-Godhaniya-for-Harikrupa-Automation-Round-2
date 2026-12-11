@@ -7,13 +7,20 @@ const app = createApp();
 
 describe('Dashboard Counts & Audit History Preservation', () => {
   let adminToken = '';
+  let operator1Id = '';
   const auditOrderNumber = `WO-AUDIT-${Date.now()}`;
 
   beforeAll(async () => {
-    const adminRes = await request(app)
-      .post('/api/auth/login')
-      .send({ username: 'admin', password: 'Admin@123' });
+    const [adminRes, opRes] = await Promise.all([
+      request(app)
+        .post('/api/auth/login')
+        .send({ username: 'admin', password: 'Admin@123' }),
+      request(app)
+        .post('/api/auth/login')
+        .send({ username: 'operator1', password: 'Operator@123' }),
+    ]);
     adminToken = adminRes.body.data.token;
+    operator1Id = opRes.body.data.user.id;
   });
 
   afterAll(async () => {
@@ -48,6 +55,7 @@ describe('Dashboard Counts & Audit History Preservation', () => {
         description: 'Created and deleted to verify audit preservation',
         priority: 'Medium',
         dueDate: '2026-12-28',
+        assignedToId: operator1Id,
       });
 
     expect(createRes.status).toBe(201);

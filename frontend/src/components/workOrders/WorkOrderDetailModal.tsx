@@ -33,7 +33,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({
             Description
           </h4>
           <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-slate-700">
-            {order.description}
+            {order.description ? (
+              order.description
+            ) : (
+              <span className="italic text-slate-400">No additional instructions provided.</span>
+            )}
           </p>
         </div>
 

@@ -79,6 +79,11 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!assignedToId) {
+      setFormError('Please select an operator to assign this work order.');
+      return;
+    }
+
     setFormError(null);
     setSubmitting(true);
 
@@ -90,7 +95,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
           description: description.trim(),
           priority,
           dueDate,
-          assignedToId: assignedToId || null,
+          assignedToId,
         };
         if (status !== editingOrder.status) {
           payload.status = status;
@@ -104,7 +109,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
           description: description.trim(),
           priority,
           dueDate,
-          assignedToId: assignedToId || null,
+          assignedToId,
         };
         await erpApi.createWorkOrder(payload);
         showToast(`Work order ${orderNumber.trim()} created.`, 'success');
@@ -169,12 +174,11 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
         />
 
         <Textarea
-          label="Description *"
+          label="Description (Optional)"
           name="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Detailed instructions, specs, or safety checklist..."
-          required
+          placeholder="Optional instructions, specs, or safety notes..."
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -187,12 +191,13 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
             required
           />
           <Select
-            label="Assign Operator"
+            label="Assign Operator *"
             name="assignedToId"
             value={assignedToId}
             onChange={(e) => setAssignedToId(e.target.value)}
             options={operatorOptions}
-            placeholder="Unassigned"
+            placeholder="Select an operator..."
+            required
           />
         </div>
 

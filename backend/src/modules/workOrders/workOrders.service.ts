@@ -164,22 +164,18 @@ export const createWorkOrder = async (
     throw new AppError(400, 'Invalid status value.');
   }
 
-  let operatorName: string | null = null;
-  if (input.assignedToId) {
-    const operator = await validateOperatorExists(input.assignedToId);
-    operatorName = operator.name;
-  }
+  const operator = await validateOperatorExists(input.assignedToId);
 
   const created = await prisma.$transaction(async (tx) => {
     const order = await tx.workOrder.create({
       data: {
         orderNumber: input.orderNumber,
         title: input.title,
-        description: input.description,
+        description: input.description ?? '',
         priority: parsedPriority,
         status: parsedStatus,
         dueDate: new Date(input.dueDate),
-        assignedToId: input.assignedToId ?? null,
+        assignedToId: operator.id,
         createdById: actor.id,
       },
       include: { assignedTo: { select: assigneeSelect } },
@@ -193,9 +189,7 @@ export const createWorkOrder = async (
         actorId: actor.id,
         actorName: actor.name,
         action: ActivityAction.CREATED,
-        details: operatorName
-          ? `Created work order ${order.orderNumber} and assigned to ${operatorName}`
-          : `Created work order ${order.orderNumber} (unassigned)`,
+        details: `Created work order ${order.orderNumber} and assigned to ${operator.name}`,
       },
     });
 
@@ -335,24 +329,14 @@ export const updateWorkOrder = async (
   }
 
   if (input.assignedToId !== undefined && input.assignedToId !== existing.assignedToId) {
-    if (input.assignedToId === null) {
-      updateData.assignedTo = { disconnect: true };
-      auditEntries.push({
-        action: ActivityAction.ASSIGNED,
-        details: existing.assignedTo
-          ? `Unassigned from ${existing.assignedTo.name}`
-          : 'Cleared operator assignment',
-      });
-    } else {
-      const operator = await validateOperatorExists(input.assignedToId);
-      updateData.assignedTo = { connect: { id: operator.id } };
-      auditEntries.push({
-        action: ActivityAction.ASSIGNED,
-        details: existing.assignedTo
-          ? `Reassigned from ${existing.assignedTo.name} to ${operator.name}`
-          : `Assigned to ${operator.name}`,
-      });
-    }
+    const operator = await validateOperatorExists(input.assignedToId);
+    updateData.assignedTo = { connect: { id: operator.id } };
+    auditEntries.push({
+      action: ActivityAction.ASSIGNED,
+      details: existing.assignedTo
+        ? `Reassigned from ${existing.assignedTo.name} to ${operator.name}`
+        : `Assigned to ${operator.name}`,
+    });
   }
 
   if (input.status !== undefined) {
