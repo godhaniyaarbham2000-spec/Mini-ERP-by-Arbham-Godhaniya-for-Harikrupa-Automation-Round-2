@@ -187,7 +187,7 @@ export const DashboardPage: React.FC = () => {
         search: debouncedActivitySearch,
       });
       setActivity(res.items);
-      setActivityPagination(res.pagination);
+      setActivityPagination(res.pagination ?? DEFAULT_ACTIVITY_PAGINATION);
     } catch (err) {
       setActivityError(getApiErrorMessage(err, 'Failed to load activity feed.'));
     } finally {
@@ -297,7 +297,7 @@ export const DashboardPage: React.FC = () => {
         user={user!}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        activityCount={activityPagination.total}
+        activityCount={activityPagination?.total ?? activity.length}
         isOpen={isSidebarOpen}
         onLogout={logout}
       />

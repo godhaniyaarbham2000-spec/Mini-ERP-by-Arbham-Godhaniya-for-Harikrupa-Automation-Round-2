@@ -96,15 +96,18 @@ export const erpApi = {
     limit?: number;
     search?: string;
   }): Promise<{ items: ActivityLogEntry[]; pagination: PaginationMeta }> {
-    const query: Record<string, string | number> = {
-      page: params?.page ?? 1,
-      limit: params?.limit ?? 10,
-    };
+    const page = params?.page ?? 1;
+    const limit = params?.limit ?? 10;
+    const query: Record<string, string | number> = { page, limit };
     if (params?.search?.trim()) query.search = params.search.trim();
     const res = await apiClient.get('/api/activity', { params: query });
-    return {
-      items: res.data.data,
-      pagination: res.data.pagination,
+    const items = Array.isArray(res.data?.data) ? res.data.data : [];
+    const pagination: PaginationMeta = res.data?.pagination ?? {
+      page,
+      limit,
+      total: items.length,
+      totalPages: 1,
     };
+    return { items, pagination };
   },
 };

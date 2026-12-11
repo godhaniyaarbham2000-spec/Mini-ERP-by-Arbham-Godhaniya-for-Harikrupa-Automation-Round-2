@@ -4,6 +4,7 @@ export { Button } from './Button';
 export type { ButtonSize, ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Drawer } from './Drawer';
+export { ErrorBoundary } from './ErrorBoundary';
 export { Input } from './Input';
 export { Modal } from './Modal';
 export { Pagination } from './Pagination';
