@@ -134,7 +134,7 @@ Import [`docs/postman_collection.json`](./docs/postman_collection.json) into Pos
 | `PATCH` | `/api/work-orders/:id` | Admin / Assigned Operator | Admin: edit/assign/advance status. Operator: status-only on own assigned orders (`Pending → In Progress → Completed`) |
 | `DELETE` | `/api/work-orders/:id` | Admin only | Delete work order inside transaction while preserving `ActivityLog` history |
 | `GET` | `/api/dashboard` | Authenticated | Role-scoped accurate DB counts: `total`, `pending`, `inProgress`, `completed`, `overdue`, `byPriority` |
-| `GET` | `/api/activity` | Admin only | Returns latest 10 `ActivityLog` entries (`?limit=10`) |
+| `GET` | `/api/activity` | Admin only | Returns paginated `ActivityLog` entries (`?page=1&limit=10&search=`, defaults to latest 10) |
 
 ### HTTP Status Codes
 

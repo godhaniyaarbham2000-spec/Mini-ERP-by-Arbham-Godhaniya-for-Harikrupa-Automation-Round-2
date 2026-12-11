@@ -2,6 +2,7 @@ import {
   ActivityLogEntry,
   DashboardSummary,
   OperatorOption,
+  PaginationMeta,
   User,
   WorkOrder,
   WorkOrderListResponse,
@@ -90,8 +91,20 @@ export const erpApi = {
     await apiClient.delete(`/api/work-orders/${id}`);
   },
 
-  async getActivity(limit = 10): Promise<ActivityLogEntry[]> {
-    const res = await apiClient.get('/api/activity', { params: { limit } });
-    return res.data.data;
+  async getActivity(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }): Promise<{ items: ActivityLogEntry[]; pagination: PaginationMeta }> {
+    const query: Record<string, string | number> = {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 10,
+    };
+    if (params?.search?.trim()) query.search = params.search.trim();
+    const res = await apiClient.get('/api/activity', { params: query });
+    return {
+      items: res.data.data,
+      pagination: res.data.pagination,
+    };
   },
 };

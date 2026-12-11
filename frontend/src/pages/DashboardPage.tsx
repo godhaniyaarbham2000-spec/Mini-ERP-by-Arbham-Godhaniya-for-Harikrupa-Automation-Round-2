@@ -38,6 +38,13 @@ const DEFAULT_PAGINATION: PaginationMeta = {
   totalPages: 1,
 };
 
+const DEFAULT_ACTIVITY_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: 10,
+  total: 0,
+  totalPages: 1,
+};
+
 const exportOrdersToCsv = (orders: WorkOrder[]) => {
   const headers = [
     'Order Number',
@@ -101,6 +108,12 @@ export const DashboardPage: React.FC = () => {
   const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const [activity, setActivity] = useState<ActivityLogEntry[]>([]);
+  const [activityPagination, setActivityPagination] = useState<PaginationMeta>(
+    DEFAULT_ACTIVITY_PAGINATION
+  );
+  const [activityPage, setActivityPage] = useState(1);
+  const [activitySearchInput, setActivitySearchInput] = useState('');
+  const [debouncedActivitySearch, setDebouncedActivitySearch] = useState('');
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityError, setActivityError] = useState<string | null>(null);
 
@@ -122,6 +135,14 @@ export const DashboardPage: React.FC = () => {
     }, 300);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedActivitySearch(activitySearchInput);
+      setActivityPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [activitySearchInput]);
 
   const fetchDashboard = useCallback(async () => {
     setSummaryLoading(true);
@@ -160,14 +181,19 @@ export const DashboardPage: React.FC = () => {
     setActivityLoading(true);
     setActivityError(null);
     try {
-      const entries = await erpApi.getActivity(10);
-      setActivity(entries);
+      const res = await erpApi.getActivity({
+        page: activityPage,
+        limit: 10,
+        search: debouncedActivitySearch,
+      });
+      setActivity(res.items);
+      setActivityPagination(res.pagination);
     } catch (err) {
       setActivityError(getApiErrorMessage(err, 'Failed to load activity feed.'));
     } finally {
       setActivityLoading(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, activityPage, debouncedActivitySearch]);
 
   const refreshAll = useCallback(() => {
     fetchDashboard();
@@ -180,15 +206,20 @@ export const DashboardPage: React.FC = () => {
   }, [fetchOrders]);
 
   useEffect(() => {
-    fetchDashboard();
     if (isAdmin) {
       fetchActivity();
+    }
+  }, [fetchActivity, isAdmin]);
+
+  useEffect(() => {
+    fetchDashboard();
+    if (isAdmin) {
       erpApi
         .getOperators()
         .then(setOperators)
         .catch(() => {});
     }
-  }, [fetchDashboard, fetchActivity, isAdmin]);
+  }, [fetchDashboard, isAdmin]);
 
   // Real-time Socket.IO sync across sessions
   useEffect(() => {
@@ -266,7 +297,7 @@ export const DashboardPage: React.FC = () => {
         user={user!}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        activityCount={activity.length}
+        activityCount={activityPagination.total}
         isOpen={isSidebarOpen}
         onLogout={logout}
       />
@@ -385,8 +416,12 @@ export const DashboardPage: React.FC = () => {
           {activeTab === 'activity' && isAdmin && (
             <ActivityFeed
               entries={activity}
+              pagination={activityPagination}
+              search={activitySearchInput}
               loading={activityLoading}
               error={activityError}
+              onSearchChange={setActivitySearchInput}
+              onPageChange={setActivityPage}
               onRetry={fetchActivity}
             />
           )}

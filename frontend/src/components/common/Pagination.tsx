@@ -6,9 +6,14 @@ import { Button } from './Button';
 interface PaginationProps {
   pagination: PaginationMeta;
   onPageChange: (nextPage: number) => void;
+  itemLabel?: string;
 }
 
-export const Pagination: React.FC<PaginationProps> = ({ pagination, onPageChange }) => {
+export const Pagination: React.FC<PaginationProps> = ({
+  pagination,
+  onPageChange,
+  itemLabel = 'work orders',
+}) => {
   const { page, limit, total, totalPages } = pagination;
   const start = total === 0 ? 0 : (page - 1) * limit + 1;
   const end = Math.min(page * limit, total);
@@ -18,7 +23,7 @@ export const Pagination: React.FC<PaginationProps> = ({ pagination, onPageChange
       <div>
         Showing <span className="font-semibold text-slate-900">{start}</span> to{' '}
         <span className="font-semibold text-slate-900">{end}</span> of{' '}
-        <span className="font-semibold text-slate-900">{total}</span> work orders
+        <span className="font-semibold text-slate-900">{total}</span> {itemLabel}
       </div>
       <div className="flex items-center gap-2">
         <Button

@@ -65,6 +65,11 @@ describe('Dashboard Counts & Audit History Preservation', () => {
 
     expect(activityRes.status).toBe(200);
     expect(activityRes.body.data.length).toBeLessThanOrEqual(10);
+    expect(activityRes.body.pagination).toMatchObject({
+      page: 1,
+      limit: 10,
+    });
+    expect(activityRes.body.pagination.total).toBeGreaterThanOrEqual(2);
 
     const relatedEntries = activityRes.body.data.filter(
       (entry: { orderNumber: string }) => entry.orderNumber === auditOrderNumber
