@@ -21,7 +21,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
       onClose={onCancel}
       title="Delete Work Order"
       subtitle="Audit history for this order will be preserved."
-      maxWidthClass="max-w-lg"
+      maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
         <p className="text-sm leading-relaxed text-slate-600">

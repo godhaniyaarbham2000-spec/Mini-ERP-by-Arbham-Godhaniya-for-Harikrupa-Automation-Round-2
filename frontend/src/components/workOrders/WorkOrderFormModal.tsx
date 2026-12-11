@@ -125,7 +125,7 @@ export const WorkOrderFormModal: React.FC<WorkOrderFormModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      maxWidthClass="max-w-2xl"
+      maxWidthClass="max-w-3xl"
       title={editingOrder ? `Edit ${editingOrder.orderNumber}` : 'Create Work Order'}
       subtitle={
         editingOrder

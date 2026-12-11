@@ -17,7 +17,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({
     <Modal
       isOpen={Boolean(order)}
       onClose={onClose}
-      maxWidthClass="max-w-2xl"
+      maxWidthClass="max-w-3xl"
       title={`${order.orderNumber} — ${order.title}`}
       subtitle="Work order specification & timestamps"
     >

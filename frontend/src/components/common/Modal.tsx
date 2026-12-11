@@ -16,7 +16,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   subtitle,
   children,
-  maxWidthClass = 'max-w-2xl',
+  maxWidthClass = 'max-w-3xl',
 }) => {
   useEffect(() => {
     if (!isOpen) return;
