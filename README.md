@@ -195,9 +195,4 @@ Covered test suites (**11 tests passing**):
 
 ---
 
-## 9. AI Tool Disclosure & Known Limitations
 
-- **AI Disclosure:** Built with assistance from Antigravity AI coding assistant for project scaffolding, Prisma schema/migration setup, Express/Socket.IO modules, Vitest integration tests, and React common UI components. All generated code, database schema, security rules, and tests were reviewed and verified locally.
-- **Known Limitations / Notes:**
-  - CSV export exports the currently loaded page of work orders; full-dataset server-side CSV export can be added as an enhancement.
-  - Real-time notifications target connected Socket.IO sessions; multi-instance horizontal scaling would require a Redis Socket.IO adapter.
